@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta
@@ -7,7 +7,7 @@
       content="initial-scale=1, maximum-scale=1,user-scalable=no"
     />
     <link rel="icon" type="image/png" href="./favicon.png" />
-    <title>Leaflet Storymaps with Google Sheets Template</title>
+    <title>VECINA StoryMap</title>
 
     <!-- Load Leaflet CSS and JS-->
     <link
@@ -29,7 +29,11 @@
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
 
     <!-- Load PapaParse -->
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/papaparse@5.7.1/papaparse.min.js"
+      integrity="sha384-1p3fY0k54nd9NrUVt6Rvs3KpSxbtCo+IPIVV25jLrbd1J1YpXDZtyW32BkVBMHeC"
+      crossorigin="anonymous"
+    ></script>
 
     <!-- Load Lightbox -->
     <script src="scripts/lightbox/js/lightbox.js"></script>
@@ -50,7 +54,6 @@
   </head>
 
   <body>
-    </div>
     <div id="title">
       <div id="logo"></div>
       <div id="header"></div>
@@ -63,9 +66,14 @@
     </div>
 
     <div class="loader">Loading...</div>
+    <section id="storymap-unavailable" role="alert" hidden>
+      <h1>El mapa de salud no está disponible</h1>
+      <p><a href="https://vecina.wrwc.org/es/salud/">Ver los recursos de salud de VECINA</a>.</p>
+      <p lang="en">The health map is unavailable. <a href="https://vecina.wrwc.org/es/salud/">View VECINA’s health resources</a>.</p>
+    </section>
     <div id="map"></div>
     <div id="search-bar">
-      <div id="box>">
+      <div id="box">
         <input type="text" id="search-input" placeholder="Search...">
       </div>
       <div id="magnifying">

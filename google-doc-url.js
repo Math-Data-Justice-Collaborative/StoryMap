@@ -1,5 +1,8 @@
-// Use the Google Sheets template to create the Google Sheet that you need.
-// Then Publish the Google Sheet as csv
+// This workbook is published by VECINA with public Options and Chapters tabs.
+const publishedSheet = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSo8zAjfZ0Ep8ShroN0-S-3J_g-P29un6MMW2rERBcTp8BSVEtIbrUKQceXuYWMfktOgA-iV1wadsb6";
 
-// paste in your published Google Sheets URL from the browser address bar
-https://docs.google.com/spreadsheets/d/e/2PACX-1vSo8zAjfZ0Ep8ShroN0-S-3J_g-P29un6MMW2rERBcTp8BSVEtIbrUKQceXuYWMfktOgA-iV1wadsb6/pub?output=csv 
+module.exports = {
+  view: `${publishedSheet}/pubhtml`,
+  options: `${publishedSheet}/pub?gid=1033046795&single=true&output=csv`,
+  chapters: `${publishedSheet}/pub?gid=0&single=true&output=csv`,
+};

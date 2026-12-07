@@ -1,4 +1,7 @@
-$(window).on("load", function () {
+const createBasemap = require("./basemap");
+const loadStoryData = require("./story-data");
+
+$(window).on("load", async function () {
   //Trying to focus on the first item during scrolling
   // function isElementInView(element) {
   //   var rect = element.getBoundingClientRect();
@@ -37,56 +40,24 @@ $(window).on("load", function () {
   let msg = new SpeechSynthesisUtterance();
   var documentSettings = {};
 
-  var googleDocURL = process.env.googleDocURL;
-
-  // insert your own Google Sheets API key from https://console.developers.google.com
-  // their key that we know works
-  // Carrie's key
-  var googleApiKey = process.env.googleApiKey;
-  // console.log(googleDocURL, googleApiKey);
-
   // Some constants, such as default settings
   const CHAPTER_ZOOM = 15;
 
-  // First, try reading Options.csv
-  $.get("csv/Options.csv", function (options) {
-    $.get("csv/Chapters.csv", function (chapters) {
-      initMap($.csv.toObjects(options), $.csv.toObjects(chapters));
-    }).fail(function (e) {
-      alert("Found Options.csv, but could not read Chapters.csv");
+  try {
+    const data = await loadStoryData({
+      get: (url, dataType = "text") => $.ajax({ url, dataType, timeout: 10000 }),
+      parseCsv: csv => Papa.parse(csv, { header: true, skipEmptyLines: "greedy" }).data,
+      googleDocURL: process.env.googleDocURL,
+      googleApiKey: process.env.googleApiKey,
     });
-
-    // If not available, try from the Google Sheet
-  }).fail(function (e) {
-    var parse = function (res) {
-      return Papa.parse(Papa.unparse(res[0].values), { header: true }).data;
-    };
-
-    // First, try reading data from the Google Sheet
-    if (typeof googleDocURL !== "undefined" && googleDocURL) {
-      if (typeof googleApiKey !== "undefined" && googleApiKey) {
-        var apiUrl = "https://sheets.googleapis.com/v4/spreadsheets/";
-        var spreadsheetId = googleDocURL.split("/d/")[1].split("/")[0];
-
-        $.when(
-          $.getJSON(
-            apiUrl + spreadsheetId + "/values/Options?key=" + googleApiKey
-          ),
-          $.getJSON(
-            apiUrl + spreadsheetId + "/values/Chapters?key=" + googleApiKey
-          )
-        ).then(function (options, chapters) {
-          initMap(parse(options), parse(chapters));
-        });
-      } else {
-        alert(
-          "You load data from a Google Sheet, you need to add a free Google API key"
-        );
-      }
-    } else {
-      alert("You need to specify a valid Google Sheet (googleDocURL)");
+    if (!data.options.some(row => row.Setting) || !data.chapters.length) {
+      throw new Error("Missing story map data");
     }
-  });
+    initMap(data.options, data.chapters, data.dataUrl);
+  } catch {
+    $("#map, #narration, #title, #search-bar, .loader").hide();
+    $("#storymap-unavailable").prop("hidden", false);
+  }
 
   /**
    * Reformulates documentSettings as a dictionary, e.g.
@@ -125,15 +96,10 @@ $(window).on("load", function () {
    * Loads the basemap and adds it to the map
    */
   function addBaseMap() {
-    var basemap = trySetting("_tileProvider", "Stamen.TonerLite");
-    L.tileLayer
-      .provider(basemap, {
-        maxZoom: 18,
-      })
-      .addTo(map);
+    createBasemap(L, getSetting("_tileProvider")).addTo(map);
   }
 
-  function initMap(options, chapters) {
+  function initMap(options, chapters, dataUrl) {
 
 
     createDocumentSettings(options);
@@ -199,8 +165,6 @@ $(window).on("load", function () {
 
     for (i in chapters) {
       var c = chapters[i];
-      console.log(chapters);
-
       if (
         !isNaN(parseFloat(c["Latitude"])) &&
         !isNaN(parseFloat(c["Longitude"]))
@@ -478,7 +442,7 @@ $(window).on("load", function () {
       });
     });
 
-    changeAttribution();
+    changeAttribution(dataUrl);
 
     /* Change image container heights */
     imgContainerHeight = parseInt(getSetting("_imgContainerHeight"));
@@ -605,7 +569,8 @@ $(window).on("load", function () {
 
           // Fly to the new marker destination if latitude and longitude exist
           if (c["Latitude"] && c["Longitude"]) {
-            var zoom = c["Zoom"] ? c["Zoom"] : CHAPTER_ZOOM;
+            const chapterZoom = Number.parseFloat(c["Zoom"]);
+            const zoom = Number.isFinite(chapterZoom) ? chapterZoom : CHAPTER_ZOOM;
             map.flyTo([c["Latitude"], c["Longitude"]], zoom, {
               animate: true,
               duration: 2, // default is 2 seconds
@@ -719,15 +684,10 @@ $(window).on("load", function () {
   /**
    * Changes map attribution (author, GitHub repo, email etc.) in bottom-right
    */
-  function changeAttribution() {
+  function changeAttribution(dataUrl) {
     var attributionHTML = $(".leaflet-control-attribution")[0].innerHTML;
-    var credit =
-      'View <a href="' +
-      // Show Google Sheet URL if the variable exists and is not empty, otherwise link to Chapters.csv
-      (typeof googleDocURL !== "undefined" && googleDocURL
-        ? googleDocURL
-        : "./csv/Chapters.csv") +
-      '" target="_blank">data</a>';
+    const dataLink = $("<a>", { href: dataUrl, text: "data", target: "_blank", rel: "noopener" });
+    var credit = "View " + dataLink[0].outerHTML;
 
     var name = getSetting("_authorName");
     var url = getSetting("_authorURL");
