@@ -10,7 +10,7 @@ You can provide your own data through `csv/Options.csv` and `csv/Chapters.csv`. 
 
 ## Build and preview
 
-Run `npm install` to install the build dependencies, then run `npm test` and `npm run build-prod`. Serve the repository over HTTP to preview `index.html`. GitHub Pages serves the checked-in `dist/bundle.js`.
+Use Node.js 24 and run `npm ci` to install the locked build dependencies. Run `npm test` and `npm run build-prod`. Serve the repository over HTTP to preview `index.html`. GitHub Pages serves the checked-in `dist/bundle.js`.
 
 ### Create Your Own
 See step-by-step tutorial in [Hands-On Data Visualization](https://HandsOnDataViz.org/leaflet-storymaps-with-google-sheets.html).

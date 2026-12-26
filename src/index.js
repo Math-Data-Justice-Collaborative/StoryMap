@@ -1,4 +1,5 @@
 const createBasemap = require("./basemap");
+const correctClinicLocation = require("./clinic-location");
 const loadStoryData = require("./story-data");
 
 $(window).on("load", async function () {
@@ -100,6 +101,7 @@ $(window).on("load", async function () {
   }
 
   function initMap(options, chapters, dataUrl) {
+    chapters = chapters.map(correctClinicLocation);
 
 
     createDocumentSettings(options);
